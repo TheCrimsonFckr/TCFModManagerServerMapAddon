@@ -5,13 +5,27 @@ public class PublishedModListTests
     private const string Minimal = "{ \"list\": { \"name\": \"Mine\", \"revision\": 3, \"entries\": [ {}, {} ] } }";
 
     [Fact]
-    public void The_config_folder_is_Data_ServerMap_beside_the_ServerMap_folder()
+    public void The_config_folder_is_data_ServerMap_beside_the_ServerMap_folder()
     {
         using var root = new TempDirectory();
         var payload = Path.Combine(root.Path, "TCFModManager", "ServerMap", "payload");
         Directory.CreateDirectory(payload);
 
-        Assert.Equal(Path.Combine(root.Path, "TCFModManager", "Data", "ServerMap"), PublishedModList.ConfigDirectory(payload));
+        Assert.Equal(Path.Combine(root.Path, "TCFModManager", "data", "ServerMap"), PublishedModList.ConfigDirectory(payload));
+    }
+
+    [Theory]
+    [InlineData("Data")]
+    [InlineData("data")]
+    public void The_config_folder_is_found_whichever_case_the_app_gave_it(string data)
+    {
+        using var root = new TempDirectory();
+        var payload = Path.Combine(root.Path, "TCFModManager", "ServerMap", "payload");
+        var config = Path.Combine(root.Path, "TCFModManager", data, "ServerMap");
+        Directory.CreateDirectory(payload);
+        Directory.CreateDirectory(config);
+
+        Assert.Equal(config, PublishedModList.ConfigDirectory(payload));
     }
 
     [Fact]

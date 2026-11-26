@@ -46,7 +46,9 @@ public static class PublishedModList
     private static PublishedList? _cached;
 
     //
-    // Where the operator's list and this server's key live: <SPT root>\TCFModManager\Data\ServerMap\.
+    // Where the operator's list and this server's key live: <SPT root>\TCFModManager\data\ServerMap\.
+    // Each folder is matched without regard to case: TCFModManager named it Data\ before v1.32.0, and
+    // a server on a Linux file system tells the two apart.
     //
     // Derived rather than searched for, because the shape is fixed by the loader: the payload is
     // always found at TCFModManager\ServerMap\payload\, so two levels up from it IS the
@@ -67,7 +69,7 @@ public static class PublishedModList
             Path.GetDirectoryName(payloadDirectory.TrimEnd(Path.DirectorySeparatorChar)) ?? payloadDirectory;
 
         var current = Path.GetDirectoryName(serverMapDirectory) is { } appDirectory
-            ? Path.Combine(appDirectory, "Data", "ServerMap")
+            ? Child(Child(appDirectory, "data"), "ServerMap")
             : null;
 
         var legacy = Path.Combine(serverMapDirectory, "config");
@@ -84,6 +86,27 @@ public static class PublishedModList
         }
 
         return current;
+    }
+
+    // <parent>\<name> as it is on disk: the exact name first, then one differing only in case, then
+    // <name> itself when there is neither.
+    public static string Child(string parent, string name)
+    {
+        try
+        {
+            if (Directory.Exists(parent))
+            {
+                var names = Directory.EnumerateDirectories(parent).Select(Path.GetFileName).ToList();
+                var match = names.FirstOrDefault(n => string.Equals(n, name, StringComparison.Ordinal))
+                    ?? names.FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+                if (match is not null) return Path.Combine(parent, match);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+
+        return Path.Combine(parent, name);
     }
 
     //
