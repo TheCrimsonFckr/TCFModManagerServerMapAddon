@@ -9,6 +9,7 @@ namespace TCFModManager.ServerMap.Tests;
 //
 //   Fixtures\app-published.tcfmodlist  ModListFile.Write: a schema 4 list, three entries, mixed scopes
 //   Fixtures\app-report.json           ServerMapReporting.Build, serialised as ServerMapClient sends it
+//   Fixtures\app-published-configs.tcfmodlist  ModListFile.Write: a schema 4 list whose entries carry configs (OPEN-85)
 //
 // Regenerate both from TCFModManager.Core when either format changes, and keep the old ones as
 // extra cases if an older app can still send them.
@@ -34,6 +35,26 @@ public class AppFixtureTests : IDisposable
     public void A_list_the_app_exported_is_served_untouched()
     {
         var file = Fixture.Text("app-published.tcfmodlist");
+        _server.Publish(file);
+
+        Assert.Equal(file, _server.Get("/list").Body);
+    }
+
+    [Fact]
+    public void A_list_carrying_configs_is_published_and_described()
+    {
+        var read = PublishedModList.ReadFrom(Fixture.PathOf("app-published-configs.tcfmodlist"))!;
+
+        Assert.Equal("Configs travel", read.Name);
+        Assert.Equal(3, read.Revision);
+        Assert.Equal(3, read.EntryCount);
+        Assert.Equal("4.1.6", read.SptVersion);
+    }
+
+    [Fact]
+    public void A_list_carrying_configs_is_served_untouched()
+    {
+        var file = Fixture.Text("app-published-configs.tcfmodlist");
         _server.Publish(file);
 
         Assert.Equal(file, _server.Get("/list").Body);

@@ -1,0 +1,98 @@
+{
+  "SchemaVersion": 4,
+  "App": "TCFModManager",
+  "Author": "Chris",
+  "ExportedAt": "2026-12-03T10:00:00\u002B00:00",
+  "List": {
+    "Id": "6f1d2c3b-8a47-4e0f-9b1a-2c5d7e9f0a11",
+    "Name": "Configs travel",
+    "Description": null,
+    "Revision": 3,
+    "Origin": "Local",
+    "Policy": "Exclusive",
+    "DerivedFrom": null,
+    "SptVersion": "4.1.6",
+    "IsSnapshot": false,
+    "CreatedAt": "2026-12-03T10:00:00\u002B00:00",
+    "UpdatedAt": "2026-12-03T10:00:00\u002B00:00",
+    "Entries": [
+      {
+        "Name": "SAIN",
+        "ModId": 1,
+        "IsAddon": false,
+        "VersionId": 11,
+        "Version": "4.1.0",
+        "Guid": "me.sol.sain",
+        "Folders": [
+          "sain",
+          "solarint-sain-servermod"
+        ],
+        "Configs": [
+          {
+            "Root": "BepInExConfig",
+            "Path": "me.sol.sain.cfg",
+            "Format": "Cfg",
+            "Offer": "Changed",
+            "ModVersion": "4.1.0",
+            "Values": [
+              {
+                "Section": "SAIN Editor",
+                "Key": "Open Editor",
+                "Value": "false"
+              }
+            ]
+          },
+          {
+            "Root": "ServerMod",
+            "Folder": "Solarint-SAIN-ServerMod",
+            "Path": "CoreOverrides.json",
+            "Format": "Json",
+            "Offer": "Whole",
+            "ModVersion": "4.1.0",
+            "Content": "{\n  // tuned for the group\n  \u0022SCAV_GROUPS_TOGETHER\u0022: true,\n  \u0022DIST_NOT_TO_GROUP\u0022: 50\n}\n"
+          }
+        ]
+      },
+      {
+        "Name": "[SVM] Server Value Modifier",
+        "ModId": 2,
+        "IsAddon": false,
+        "VersionId": 22,
+        "Version": "2.0.0",
+        "Guid": null,
+        "Folders": [
+          "[svm] server value modifier"
+        ],
+        "Scope": "Server",
+        "Configs": [
+          {
+            "Root": "ServerMod",
+            "Folder": "[SVM] Server Value Modifier",
+            "Path": "Loader/loader.json",
+            "Format": "Json",
+            "Offer": "Changed",
+            "ModVersion": "2.0.0",
+            "Values": [
+              {
+                "Key": "CurrentlySelectedPreset",
+                "Value": "\u0022custom_V2\u0022"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Name": "UI Fixes",
+        "ModId": 3,
+        "IsAddon": false,
+        "VersionId": 33,
+        "Version": "5.0.0",
+        "Guid": "Tyfon.UIFixes",
+        "Folders": [
+          "tyfon.uifixes.dll"
+        ],
+        "Scope": "Client, Headless"
+      }
+    ]
+  }
+}
