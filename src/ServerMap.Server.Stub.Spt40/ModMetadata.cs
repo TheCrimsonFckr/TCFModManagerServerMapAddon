@@ -21,7 +21,7 @@ public sealed record ModMetadata : AbstractModMetadata
     public override List<string>? Contributors { get; init; }
 
     // SemanticVersioning insists on exactly three parts.
-    public override Version Version { get; init; } = new("1.3.1");
+    public override Version Version { get; init; } = new("1.4.0");
 
     //
     // The 4.0 line only. The range is what stops this build being loaded by a 4.1 server, where its
