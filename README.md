@@ -72,19 +72,17 @@ host, and the reverse does not. A higher target would strand 4.0.13.
 
 ## Building
 
-See [BUILD.md](BUILD.md). In short: each stub needs its own SPT install to reference, and they are
-**separate properties** on purpose — building both on one machine means having both installs on
-hand, and pointing one variable at each in turn is exactly how a 4.1 assembly ends up referenced by
-the 4.0 build without anyone noticing until runtime.
+See [BUILD.md](BUILD.md). In short:
 
-| project | property | environment variable | points at |
-|---|---|---|---|
-| `ServerMap.Server.Stub` | `SptServerDir` | `SPT_SERVER_DIR` | the 4.1 folder holding `SPT.Server.exe` |
-| `ServerMap.Server.Stub.Spt40` | `Spt40ServerDir` | `SPT_SERVER_40_DIR` | the 4.0.13 folder holding `SPT.Server.exe` |
+| project | SPT assemblies from |
+|---|---|
+| `ServerMap.Server.Stub` | NuGet, `SPTarkov.Server.Core` 4.1.0 |
+| `ServerMap.Server.Stub.Spt40` | an SPT 4.0.13 install: `Spt40ServerDir`, or the `SPT_SERVER_40_DIR` environment variable |
 
-The SPT assemblies are referenced from the install rather than NuGet: 4.1.5 is not published there
-(newest package is 4.1.2), and these are the exact assemblies the server will load this mod beside.
-All are `Private=false`, so none are copied into the mod folder — a duplicate there would risk a
+**Keep the 4.1 and 5.0 stub on 4.1.0.** SPT doesn't load a mod built against a newer SPT than the one
+running, patch included, so a stub built against 4.1.7 loads on 4.1.7 and 5.0 but not on 4.1.6.
+
+None of the SPT assemblies are copied into the mod folder — a duplicate there would risk a
 type-identity conflict against the host's own copies.
 
 ## Deploying

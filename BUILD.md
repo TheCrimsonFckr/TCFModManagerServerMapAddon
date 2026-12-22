@@ -5,39 +5,32 @@
 | | why |
 |---|---|
 | .NET 9 SDK | the contract, the payload, and the 4.0.13 stub |
-| .NET 10 SDK | the 4.1.x stub only — skip it if you are not building that one |
-| an SPT 4.1.x install | reference assemblies for `ServerMap.Server.Stub` |
+| .NET 10 SDK | the 4.1 and 5.0 stub only — skip it if you are not building that one |
 | an SPT 4.0.13 install | reference assemblies for `ServerMap.Server.Stub.Spt40` |
 
-You do not need both SPT installs unless you are building both stubs. Each stub errors out at the
-start of its own build naming the property it wants, rather than failing later with a missing
+The 4.1 and 5.0 stub gets its SPT assemblies from NuGet and needs no install. The 4.0.13 stub errors
+out at the start of its build naming the property it wants, rather than failing later with a missing
 assembly.
 
-## Pointing at your SPT installs
+## Pointing at your SPT 4.0.13 install
 
 Copy `build/Directory.Build.local.props.example` to `build/Directory.Build.local.props` and edit the
-two paths. That copy is gitignored — machine layout is never committed.
+path. That copy is gitignored — machine layout is never committed.
 
-The two properties are deliberately separate. Building both stubs on one machine means having both
-installs on hand, and pointing one variable at each in turn is exactly how a 4.1 assembly ends up
-referenced by the 4.0 build without anyone noticing until runtime.
-
-Environment variables (`SPT_SERVER_DIR`, `SPT_SERVER_40_DIR`) and `-p:` on the command line both
-work instead, if you would rather not keep a file.
+The environment variable `SPT_SERVER_40_DIR` and `-p:` on the command line both work instead, if you would rather not keep a file.
 
 ## Building
 
 ```
 dotnet build src/ServerMap.Server/ServerMap.Server.csproj -c Release
 
-dotnet build src/ServerMap.Server.Stub/ServerMap.Server.Stub.csproj -c Release ^
-  -p:SptServerDir="G:\Single Player Tarkov 4.1\SPT_Runtime"
+dotnet build src/ServerMap.Server.Stub/ServerMap.Server.Stub.csproj -c Release
 
 dotnet build src/ServerMap.Server.Stub.Spt40/ServerMap.Server.Stub.Spt40.csproj -c Release ^
   -p:Spt40ServerDir="D:\Single Player Tarkov Server\SPT"
 ```
 
-Building the solution builds all four projects and the tests, which needs both SPT installs and both SDKs present.
+Building the solution builds all four projects and the tests, which needs the SPT 4.0.13 install and both SDKs present.
 
 ## Tests
 
@@ -61,7 +54,7 @@ Regenerate them from `TCFModManager.Core` whenever either format changes.
 
 ```
 src/ServerMap.Server/bin/Release/payload/                    the payload, both SPT lines
-src/ServerMap.Server.Stub/bin/Release/TCFMM.ServerMap/       the 4.1.x mod folder
+src/ServerMap.Server.Stub/bin/Release/TCFMM.ServerMap/       the 4.1 and 5.0 mod folder
 src/ServerMap.Server.Stub.Spt40/bin/Release/TCFMM.ServerMap/ the 4.0.13 mod folder
 ```
 

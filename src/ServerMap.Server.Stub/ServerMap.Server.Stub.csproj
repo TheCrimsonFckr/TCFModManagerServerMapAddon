@@ -18,15 +18,6 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
-  <!--
-    Where the SPT server's own assemblies live, e.g. G:\Single Player Tarkov 4.1\SPT_Runtime.
-    Set it in build/Directory.Build.local.props (gitignored) or as SPT_SERVER_DIR, the same way
-    TCFModSync.Client resolved its BepInEx references. Machine layout, never committed.
-  -->
-  <PropertyGroup>
-    <SptServerDir Condition="'$(SptServerDir)' == ''">$(SPT_SERVER_DIR)</SptServerDir>
-  </PropertyGroup>
-
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -45,34 +36,9 @@
     <ProjectReference Include="..\ServerMap.Shared\ServerMap.Shared.csproj" />
   </ItemGroup>
 
-  <!--
-    Referenced out of the SPT install rather than from NuGet: SPT 4.1.5 is not published there
-    (newest package is 4.1.2), and these are the exact assemblies the server will load this mod
-    beside. Private=false so none of them are copied into the mod folder - the server already has
-    them, and shipping duplicates risks type-identity conflicts.
-  -->
   <ItemGroup>
-    <Reference Include="SPTarkov.Server.Core">
-      <HintPath>$(SptServerDir)\SPTarkov.Server.Core.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SPTarkov.Common">
-      <HintPath>$(SptServerDir)\SPTarkov.Common.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SPTarkov.DI">
-      <HintPath>$(SptServerDir)\SPTarkov.DI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SemanticVersioning">
-      <HintPath>$(SptServerDir)\SemanticVersioning.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <PackageReference Include="SPTarkov.Server.Core" Version="4.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="SemanticVersioning" Version="3.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
-
-  <Target Name="CheckSptServerDir" BeforeTargets="BeforeBuild">
-    <Error Condition="'$(SptServerDir)' == ''"
-           Text="SptServerDir is not set. Point it at the folder holding SPT.Server.exe (e.g. G:\Single Player Tarkov 4.1\SPT_Runtime) in build/Directory.Build.local.props or the SPT_SERVER_DIR environment variable." />
-  </Target>
 
 </Project>
