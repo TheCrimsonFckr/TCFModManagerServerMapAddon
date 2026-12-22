@@ -10,7 +10,7 @@ file route.
 This zip is for SPT {LINE} servers. There is a separate zip for the other SPT line; the
 payload inside is the same build, only the stub differs. Use the zip that matches your
 server - if you pick wrong, SPT's own version gate refuses to load the stub and says so
-(each stub declares its range: >=4.0.0 <4.1.0 and >=4.1.0 <4.2.0). That is a clean
+(one stub is for SPT 4.0, the other for SPT 4.1 and 5.0). That is a clean
 failure, not a broken server.
 
 

@@ -29,8 +29,10 @@ namespace TCFModManager.ServerMap;
 //                                 on, a profile the calling machine (X-ServerMap-Client) didn't
 //                                 make comes back as "hidden": true. Needs the key.
 //   GET /tcfservermap/profiles  - the host's profile rules (hideOtherProfiles, protectOtherProfiles
-//                                 in servermap.json) and the profiles the calling machine made.
-//                                 The server machine itself is under no rules. Needs the key.
+//                                 in servermap.json), the profiles the calling machine made, and
+//                                 the mod list each profile plays with (ProfilePlaylists), hidden
+//                                 profiles left out. The server machine itself is under no rules.
+//                                 Needs the key.
 //   POST /tcfservermap/claim    - {clientId, profileId}: the machine that just made a profile says
 //                                 so. Only a profile made in the last ten minutes that nobody owns
 //                                 can be claimed. See ProfileOwners. Needs the key.
@@ -63,6 +65,8 @@ public sealed class ServerMapPayload : IServerMapPayload
 
     private readonly ProfileOwners _owners;
 
+    private readonly ProfilePlaylists _playlists;
+
     // What the stub's loader calls: the config folder is found from where this assembly sits.
     public ServerMapPayload()
         : this(PublishedModList.ConfigDirectory(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "."),
@@ -77,6 +81,7 @@ public sealed class ServerMapPayload : IServerMapPayload
         _now = now ?? (() => DateTimeOffset.UtcNow);
         _profilesDirectory = profilesDirectory;
         _owners = new ProfileOwners(configDirectory);
+        _playlists = new ProfilePlaylists(configDirectory);
 
         //
         // Generated when the server starts, not when someone first fails to authenticate.
@@ -367,12 +372,16 @@ public sealed class ServerMapPayload : IServerMapPayload
             return Error(405, "This route takes a GET.");
 
         var rules = Rules(request);
+        var owned = _owners.OwnedBy(Header(request, ClientHeaderName));
         var body = new
         {
             protocol = Protocol,
             hideOtherProfiles = rules.HideOtherProfiles,
             protectOtherProfiles = rules.ProtectOtherProfiles,
-            owned = _owners.OwnedBy(Header(request, ClientHeaderName)),
+            owned,
+            playlists = _playlists.Current()
+                .Where(p => !rules.HideOtherProfiles || owned.Contains(p.Key, StringComparer.OrdinalIgnoreCase))
+                .ToDictionary(p => p.Key, p => p.Value),
         };
 
         return new PayloadResponse(200, "application/json", JsonSerializer.Serialize(body, Json));

@@ -146,6 +146,35 @@ public class ProfileOwnerTests : IDisposable
         Assert.Equal(JsonValueKind.Object, host.Json.GetProperty("profile").ValueKind);
     }
 
+    private void Publish(string json) => File.WriteAllText(_server.File(ProfilePlaylists.FileName), json);
+
+    private static Dictionary<string, string?> Playlists(Reply reply) =>
+        reply.Json.GetProperty("playlists").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString());
+
+    [Fact]
+    public void Each_profiles_playlist_is_sent_and_follows_the_file()
+    {
+        Assert.Empty(Playlists(Profiles(Me)));
+
+        Publish($"{{ \"schemaVersion\": 1, \"playlists\": {{ \"{Mine}\": \"Fika night\", \"not-a-profile\": \"x\" }} }}");
+        Assert.Equal(new Dictionary<string, string?> { [Mine] = "Fika night" }, Playlists(Profiles(Me)));
+
+        Publish($"{{ \"schemaVersion\": 1, \"playlists\": {{ \"{Mine}\": \"Light\" }} }}");
+        Assert.Equal("Light", Playlists(Profiles(Me))[Mine]);
+    }
+
+    [Fact]
+    public void With_profiles_hidden_only_your_own_playlist_is_sent()
+    {
+        Make(Mine, TimeSpan.FromMinutes(1));
+        Claim(Me, Mine);
+        Rules(hide: true, protect: false);
+        Publish($"{{ \"playlists\": {{ \"{Mine}\": \"Light\", \"{Theirs}\": \"Heavy\" }} }}");
+
+        Assert.Equal([Mine], Playlists(Profiles(Me)).Keys);
+        Assert.Equal(2, Playlists(Profiles(Me, "127.0.0.1")).Count);
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("{ \"clientId\": \"not-a-guid\", \"profileId\": \"6ac8acae28793133fcefe63e\" }")]

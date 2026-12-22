@@ -35,7 +35,7 @@ nothing a port scan would not, and gating it would leave a client unable to tell
 ```
 ServerMap.Shared            net9.0   the contract, pure BCL, zero dependencies
 ServerMap.Server            net9.0   the payload - every route, all the logic
-ServerMap.Server.Stub       net10.0  the SPT 4.1.x stub
+ServerMap.Server.Stub       net10.0  the SPT 4.1.x and 5.0.x stub
 ServerMap.Server.Stub.Spt40 net9.0   the SPT 4.0.13 stub
 ```
 
@@ -64,7 +64,7 @@ can be bridged from a single source file:
 So there are two stubs, three small files each, and they are the *entire* cost of the second version.
 Both compile to `TCFMM.ServerMap.Stub.dll` in a `TCFMM.ServerMap\` folder, because only one is ever
 installed — the one matching the server it is going into, enforced by each stub's `SptVersion` range
-(`>=4.0.0 <4.1.0` and `>=4.1.0 <4.2.0`). SPT's own version gate refusing to load the wrong one is a
+(`>=4.0.0 <4.1.0` and `~4.1.0 || ~5.0.0`). SPT's own version gate refusing to load the wrong one is a
 much better failure than a `MissingMethodException` halfway through startup.
 
 The payload and the contract are `net9.0` for the same reason: a .NET 9 assembly loads on a .NET 10
@@ -93,7 +93,7 @@ Each release is one zip per SPT line, laid out exactly as it installs - extract 
 root. `build\package-release.ps1` builds both (and `-Deploy` copies onto local servers):
 
 ```
-<SPT root>\SPT_Runtime\user\mods\TCFMM.ServerMap\  <- the 4.1 stub   (SPT\user\mods\ for 4.0.13)
+<SPT root>\SPT_Runtime\user\mods\TCFMM.ServerMap\  <- the 4.1 and 5.0 stub   (SPT\user\mods\ for 4.0.13)
 <SPT root>\TCFModManager\ServerMap\payload\        <- the payload, the same build for both lines
 <SPT root>\TCFModManager\Data\ServerMap\           <- the key, the published list, clients.json
 ```
